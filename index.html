@@ -467,10 +467,6 @@ button.qrow.ok .ck{box-shadow:0 0 calc(var(--glow)*12px) -2px var(--green);anima
   .js [data-enter]>*,.js .app{opacity:1!important;transform:none!important}
   .say .w{color:var(--ink)!important}
   .progress{display:none}
-  .marquee__track{animation:none!important;flex-wrap:wrap}
-  .marquee__group[aria-hidden]{display:none}
-  .strip__pause{display:none}
-  .strip__bar{display:none}
 }
 </style>
 </head>
@@ -904,7 +900,8 @@ button.qrow.ok .ck{box-shadow:0 0 calc(var(--glow)*12px) -2px var(--green);anima
     it.addEventListener('pointerenter',function(){if(it.dataset.tip){slab.textContent=it.dataset.tip;slab.classList.add('on')}});
     it.addEventListener('pointerleave',function(){slab.textContent=sdef;slab.classList.remove('on')});
   });
-  if(!reduce){
+  /* the strip always moves (it has its own pause button) */
+  {
     var x=0,dir=-1,boost=0,hover=false,drag=false,dx0=0,x0=0,lastY=scrollY,speed=0,vis=true,barX=0,hoverX=null,t0=performance.now();
     function half(){return track.scrollWidth/2}
     addEventListener('scroll',function(){var d=scrollY-lastY;lastY=scrollY;if(Math.abs(d)>0.5){dir=d>0?-1:1;boost=Math.max(-14,Math.min(14,boost+Math.abs(d)*.05*dir))}},{passive:true});
@@ -921,6 +918,7 @@ button.qrow.ok .ck{box-shadow:0 0 calc(var(--glow)*12px) -2px var(--green);anima
       var paused=strip.classList.contains('paused');
       var target=paused?0:(hover?0.15:0.6)*dir;
       speed+=(target-speed)*.08;
+      if(paused&&Math.abs(speed)<0.02)speed=0;
       if(!drag)x+=(speed+boost*(paused?0:1))*dt;
       boost*=Math.pow(.9,dt);
       var h=half();if(h>0){while(x<=-h)x+=h;while(x>0)x-=h}
