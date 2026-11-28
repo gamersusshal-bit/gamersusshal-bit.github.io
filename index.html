@@ -428,10 +428,10 @@ button.cand:hover{border-color:var(--line-2);transform:translateX(2px)}
 .cand__tags{display:flex}
 .cand.ok{border-color:color-mix(in srgb,var(--green) 40%,transparent)}
 .cand.ok .score b{color:var(--green-ink)}
-.cand.skip{opacity:.38}
-.cand.skip .cand__q{text-decoration:line-through}
-.cand.ok,.cand.skip{cursor:default}
-.cand.ok:hover,.cand.skip:hover{transform:none}
+.cand.skipped{opacity:.38}
+.cand.skipped .cand__q{text-decoration:line-through}
+.cand.ok,.cand.skipped{cursor:default}
+.cand.ok:hover,.cand.skipped:hover{transform:none}
 .wave .sel{transition:left .55s cubic-bezier(.2,.7,.2,1),border-color .3s,background-color .3s}
 .wave .sel.cut{border-color:var(--pink);background:color-mix(in srgb,var(--pink) 16%,transparent);box-shadow:0 0 calc(var(--glow)*18px) -2px var(--pink)}
 .wave .head.jump{transition:left .55s cubic-bezier(.2,.7,.2,1);animation:none!important}
@@ -494,6 +494,29 @@ button.qrow.ok .ck{box-shadow:0 0 calc(var(--glow)*12px) -2px var(--green);anima
   .say .w{color:var(--ink)!important}
   .progress{display:none}
 }
+/* ---------- life layer: scroll reveals, cursor glow, tilt ---------- */
+.js-life [data-reveal]{opacity:0;transform:translateY(26px);transition:opacity .75s cubic-bezier(.2,.7,.2,1) var(--d,0s),transform .85s cubic-bezier(.2,.7,.2,1) var(--d,0s)}
+.js-life [data-reveal].in{opacity:1;transform:none}
+.cursor-glow{position:fixed;left:0;top:0;width:520px;height:520px;border-radius:50%;pointer-events:none;z-index:-1;opacity:0;transition:opacity .5s;background:radial-gradient(circle,color-mix(in srgb,var(--life-glow) 16%,transparent),transparent 62%);will-change:transform}
+[data-tilt]{transform-style:preserve-3d;will-change:transform}
+.progress-bar{position:fixed;top:0;left:0;right:0;height:3px;z-index:60;transform-origin:0 50%;transform:scaleX(0);background:var(--life-bar);pointer-events:none}
+@media (prefers-reduced-motion: reduce){.js-life [data-reveal]{opacity:1!important;transform:none!important}.cursor-glow,.progress-bar{display:none}}
+
+:root{--life-glow:var(--blue);--life-bar:var(--grad)}
+/* experience line draws itself */
+.rail.wait::before{transform:scaleX(0);transform-origin:0 50%}
+.rail.drawn::before{transform:none;transition:transform 1.4s cubic-bezier(.2,.7,.2,1)}
+@media (max-width:900px){.rail.wait::before{transform:scaleY(0);transform-origin:50% 0}}
+.rail.wait .job::before{transform:scale(0)}
+.rail.drawn .job::before{transform:none;transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+.rail.drawn .job:nth-child(2)::before{transition-delay:.35s}.rail.drawn .job:nth-child(3)::before{transition-delay:.7s}.rail.drawn .job:nth-child(4)::before{transition-delay:1.05s}
+/* demo cursor in the ClipIQ screen */
+.fake-cursor{position:absolute;left:0;top:0;width:22px;height:22px;z-index:5;pointer-events:none;opacity:0;transition:transform .75s cubic-bezier(.45,.1,.2,1),opacity .3s}
+.fake-cursor svg{width:22px;height:22px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
+.fake-cursor.tap::after{content:"";position:absolute;left:-9px;top:-9px;width:22px;height:22px;border-radius:50%;border:2px solid var(--green);animation:tap .5s ease-out}
+@keyframes tap{from{transform:scale(.3);opacity:1}to{transform:scale(1.6);opacity:0}}
+.app .auto-note{position:absolute;right:14px;bottom:-30px;font:500 11px var(--mono);color:var(--faint)}
+@media (prefers-reduced-motion: reduce){.rail.wait::before,.rail.wait .job::before{transform:none}.fake-cursor{display:none}}
 </style>
 </head>
 <body>
@@ -887,12 +910,12 @@ button.qrow.ok .ck{box-shadow:0 0 calc(var(--glow)*12px) -2px var(--green);anima
       pill=document.getElementById('appPill'),ap=document.getElementById('approveBtn'),sk=document.getElementById('skipBtn'),rs=document.getElementById('resetBtn'),
       stepCut=document.getElementById('stepCut'),stepRev=document.getElementById('stepReview'),cur=rows[0],made=0;
   function pick(r){
-    if(!r||r.classList.contains('ok')||r.classList.contains('skip'))return;
+    if(!r||r.classList.contains('ok')||r.classList.contains('skipped'))return;
     rows.forEach(function(x){x.classList.toggle('top',x===r);x.setAttribute('aria-pressed',x===r)});
     cur=r;sel.classList.remove('cut');sel.style.left=r.dataset.pos+'%';
     head.classList.add('jump');head.style.left='calc('+r.dataset.pos+'% + 4%)';
   }
-  function left(){return rows.filter(function(x){return !x.classList.contains('ok')&&!x.classList.contains('skip')})}
+  function left(){return rows.filter(function(x){return !x.classList.contains('ok')&&!x.classList.contains('skipped')})}
   function next(){
     var l=left();
     if(l.length){pick(l[0]);pill.textContent=l.length+(l.length===1?' clip':' clips')+' to review'}
@@ -907,11 +930,11 @@ button.qrow.ok .ck{box-shadow:0 0 calc(var(--glow)*12px) -2px var(--green);anima
     ap.disabled=sk.disabled=true;
     setTimeout(function(){stepCut.classList.remove('now');stepCut.classList.add('done');ap.disabled=sk.disabled=false;next()},reduce?0:700);
   });
-  sk.addEventListener('click',function(){if(!cur)return;cur.classList.remove('top');cur.classList.add('skip');cur.setAttribute('aria-pressed','false');next()});
+  sk.addEventListener('click',function(){if(!cur)return;cur.classList.remove('top');cur.classList.add('skipped');cur.setAttribute('aria-pressed','false');next()});
   rs.addEventListener('click',function(){
-    rows.forEach(function(r,i){r.classList.remove('ok','skip');r.querySelector('.score b').textContent=['.92','.81','.68'][i]});
+    rows.forEach(function(r,i){r.classList.remove('ok','skipped');r.querySelector('.score b').textContent=['.92','.81','.68'][i]});
     made=0;rs.hidden=true;ap.disabled=sk.disabled=false;stepCut.classList.remove('done','now');stepRev.classList.remove('done');stepRev.classList.add('now');
-    pick(rows[0]);pill.textContent='3 clips to review';ap.focus();
+    pick(rows[0]);pill.textContent='3 clips to review';if(!window.__clipAuto)ap.focus();
   });
 
   /* pipeline diagram readout */
@@ -984,6 +1007,37 @@ button.qrow.ok .ck{box-shadow:0 0 calc(var(--glow)*12px) -2px var(--green);anima
     requestAnimationFrame(loop);
   }
 
+  /* ClipIQ demo plays itself with an on-screen cursor until the visitor takes over */
+  (function(){
+    var app=document.getElementById('app');if(!app||reduce)return;
+    var cur=document.createElement('div');cur.className='fake-cursor';cur.setAttribute('aria-hidden','true');
+    cur.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 2l15 11-6.5 1.2L9.8 21z" fill="#fff" stroke="#05070b" stroke-width="1.4" stroke-linejoin="round"/></svg>';app.appendChild(cur);
+    var auto=true,visible=false,timer;window.__clipAuto=true;
+    function stop(){if(!auto)return;auto=false;window.__clipAuto=false;clearTimeout(timer);cur.style.opacity=0}
+    app.addEventListener('pointerdown',stop,true);app.addEventListener('keydown',stop,true);
+    if('IntersectionObserver' in window)new IntersectionObserver(function(es){visible=es[0].isIntersecting}).observe(app);else visible=true;
+    function moveTo(el){var a=app.getBoundingClientRect(),r=el.getBoundingClientRect();cur.style.opacity=1;cur.style.transform='translate('+(r.left-a.left+r.width*.6)+'px,'+(r.top-a.top+r.height*.55)+'px)'}
+    function tap(el){cur.classList.remove('tap');void cur.offsetWidth;cur.classList.add('tap');if(!el.disabled&&!el.hidden)el.click()}
+    var rs2=document.getElementById('resetBtn'),ap2=document.getElementById('approveBtn'),sk2=document.getElementById('skipBtn'),cands=[].slice.call(document.querySelectorAll('#cands .cand'));
+    var script=[function(){return cands[1]},function(){return ap2},function(){return sk2},function(){return ap2},function(){return rs2}],i=0;
+    function step(){
+      if(!auto)return;
+      if(!visible){timer=setTimeout(step,800);return}
+      var el=script[i%script.length]();if(el.hidden||el.disabled){i++;timer=setTimeout(step,300);return}
+      moveTo(el);
+      timer=setTimeout(function(){if(!auto)return;tap(el);i++;timer=setTimeout(step,i%script.length===0?2600:1300)},850);
+    }
+    timer=setTimeout(step,2600);
+  })();
+
+  /* experience line draws itself when it comes into view */
+  (function(){
+    var rail=document.querySelector('.rail');if(!rail||reduce||!('IntersectionObserver' in window))return;
+    if(rail.getBoundingClientRect().top<innerHeight*.9)return;
+    rail.classList.add('wait');
+    var o=new IntersectionObserver(function(es){if(es[0].isIntersecting){o.disconnect();requestAnimationFrame(function(){rail.classList.add('drawn')});setTimeout(function(){rail.classList.remove('wait','drawn')},2400)}},{threshold:.3});o.observe(rail);
+  })();
+
   /* phone menu */
   var nav=document.getElementById('nav'),mb=document.getElementById('menuBtn');
   function setMenu(open){nav.classList.toggle('open',open);mb.setAttribute('aria-expanded',open);mb.setAttribute('aria-label',open?'Close menu':'Open menu')}
@@ -1035,6 +1089,73 @@ button.qrow.ok .ck{box-shadow:0 0 calc(var(--glow)*12px) -2px var(--green);anima
   window.addEventListener('scroll',function(){if(!ticking){ticking=true;requestAnimationFrame(update)}},{passive:true});
   window.addEventListener('resize',update);update();
 })();
+</script>
+<script>
+window.LIFE={reveal:'.sec-head,.card,.job,.sk,.statement .lede,#contact .btns,.contact__meta',tilt:'.card,.sk',progress:false,count:null};
+</script>
+<script>/* life layer: reveals sections as they scroll in, a soft cursor glow, gentle 3D tilt, count-ups, progress bar */
+(function(cfg){
+  var root=document.documentElement,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,fine=matchMedia('(pointer: fine)').matches;
+
+  /* reveal on scroll: once per element, then the element goes back to its own styles */
+  if(!reduce&&'IntersectionObserver' in window&&cfg.reveal){
+    var els=[].slice.call(document.querySelectorAll(cfg.reveal)).filter(function(el){return el.getBoundingClientRect().top>innerHeight*.9});
+    if(els.length){
+      root.classList.add('js-life');
+      els.forEach(function(el){
+        var i=el.parentElement?[].indexOf.call(el.parentElement.children,el):0;
+        el.style.setProperty('--d',(Math.min(i,6)*.08)+'s');el.setAttribute('data-reveal','');
+      });
+      var io=new IntersectionObserver(function(es){es.forEach(function(e){
+        if(!e.isIntersecting)return;var el=e.target;io.unobserve(el);el.classList.add('in');
+        setTimeout(function(){el.removeAttribute('data-reveal');el.classList.remove('in');el.style.removeProperty('--d')},1400);
+      })},{threshold:.12,rootMargin:'0px 0px -6% 0px'});
+      els.forEach(function(el){io.observe(el)});
+    }
+  }
+
+  /* cursor glow that trails the pointer */
+  if(fine&&!reduce){
+    var g=document.createElement('div');g.className='cursor-glow';g.setAttribute('aria-hidden','true');document.body.appendChild(g);
+    var x=-999,y=-999,tx=x,ty=y,on=false;
+    addEventListener('pointermove',function(e){tx=e.clientX;ty=e.clientY;if(!on){on=true;x=tx;y=ty;g.style.opacity=1}},{passive:true});
+    document.addEventListener('mouseleave',function(){on=false;g.style.opacity=0});
+    (function loop(){x+=(tx-x)*.14;y+=(ty-y)*.14;g.style.transform='translate3d('+(x-260)+'px,'+(y-260)+'px,0)';requestAnimationFrame(loop)})();
+  }
+
+  /* gentle 3D tilt toward the pointer */
+  if(fine&&!reduce&&cfg.tilt){
+    document.querySelectorAll(cfg.tilt).forEach(function(el){
+      el.setAttribute('data-tilt','');
+      el.addEventListener('pointermove',function(e){var r=el.getBoundingClientRect(),px=(e.clientX-r.left)/r.width-.5,py=(e.clientY-r.top)/r.height-.5;
+        el.style.transition='transform .12s ease-out';el.style.transform='perspective(1000px) rotateX('+(-py*5).toFixed(2)+'deg) rotateY('+(px*6).toFixed(2)+'deg) translateY(-4px)'});
+      el.addEventListener('pointerleave',function(){el.style.transition='transform .5s cubic-bezier(.2,.7,.2,1)';el.style.transform=''});
+    });
+  }
+
+  /* scroll progress bar */
+  if(cfg.progress&&!reduce){
+    var bar=document.createElement('div');bar.className='progress-bar';bar.setAttribute('aria-hidden','true');document.body.appendChild(bar);var t=false;
+    function p(){t=false;var h=root.scrollHeight-innerHeight;bar.style.transform='scaleX('+(h>0?scrollY/h:0)+')'}
+    addEventListener('scroll',function(){if(!t){t=true;requestAnimationFrame(p)}},{passive:true});p();
+  }
+
+  /* count-up: numbers in matching elements roll up once when seen */
+  if(cfg.count&&!reduce&&'IntersectionObserver' in window){
+    var cio=new IntersectionObserver(function(es){es.forEach(function(e){
+      if(!e.isIntersecting)return;cio.unobserve(e.target);var el=e.target,nodes=[];
+      (function walk(n){n.childNodes.forEach(function(c){if(c.nodeType===3&&/\d/.test(c.nodeValue))nodes.push(c);else if(c.nodeType===1)walk(c)})})(el);
+      nodes.forEach(function(tn){
+        var orig=tn.nodeValue,nums=[];orig.replace(/\d[\d,]*/g,function(m){nums.push(+m.replace(/,/g,''));return m});
+        var t0=performance.now(),dur=1100;
+        (function step(now){var k=Math.min(1,(now-t0)/dur),ease=1-Math.pow(1-k,3),i=0;
+          tn.nodeValue=orig.replace(/\d[\d,]*/g,function(){var v=Math.round(nums[i++]*ease);return v.toLocaleString('en-IN')});
+          if(k<1)requestAnimationFrame(step);else tn.nodeValue=orig})(t0);
+      });
+    })},{threshold:.6});
+    document.querySelectorAll(cfg.count).forEach(function(el){cio.observe(el)});
+  }
+})(window.LIFE||{});
 </script>
 </body>
 </html>
