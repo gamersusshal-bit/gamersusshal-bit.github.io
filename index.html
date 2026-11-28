@@ -298,16 +298,17 @@ main>section>.wrap{position:relative}
 .statement .lede{margin-top:32px}
 
 /* ---------- experience ---------- */
-.rail{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;padding-top:34px}
+.rail{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;padding-top:34px}
 .rail::before{content:"";position:absolute;top:8px;left:0;right:0;height:2px;background:var(--grad);opacity:calc(.55 + var(--glow)*.45);box-shadow:0 0 calc(var(--glow)*16px) color-mix(in srgb,var(--blue) 60%,transparent)}
 .job{position:relative;padding:26px;border-radius:var(--r);background:var(--surface);border:1px solid var(--line);transition:transform .25s,border-color .25s}
 .job:hover{transform:translateY(-2px);border-color:var(--line-2)}
 .job::before{content:"";position:absolute;top:-33px;left:26px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--c);box-shadow:0 0 calc(var(--glow)*14px) var(--c)}
-.job:nth-child(1){--c:var(--green)}.job:nth-child(2){--c:var(--blue)}.job:nth-child(3){--c:var(--pink)}
+.job:nth-child(1){--c:var(--blue)}.job:nth-child(2){--c:var(--green)}.job:nth-child(3){--c:var(--pink)}.job:nth-child(4){--c:var(--green)}
 .job time{font:500 12.5px var(--mono);color:var(--muted)}
-.job h3{font-size:28px;margin:18px 0 4px;line-height:1.1}
+.job h3{font-size:clamp(22px,2vw,26px);margin:18px 0 4px;line-height:1.1}
 .job .org{font-weight:600;color:var(--ink);font-size:15px}
 .job p{color:var(--muted);margin:14px 0 0;font-size:15px}
+@media (max-width:1100px) and (min-width:901px){.rail{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:52px}}
 @media (max-width:900px){.rail{grid-template-columns:1fr;padding:0 0 0 30px}.rail::before{top:0;bottom:0;left:6px;right:auto;width:2px;height:auto;background:linear-gradient(var(--green),var(--blue),var(--pink))}.job::before{top:30px;left:-31px}}
 
 /* ---------- skills ---------- */
@@ -382,6 +383,31 @@ footer a{min-height:44px;display:inline-flex;align-items:center}
 .bigmark{overflow:hidden;border-top:1px solid var(--line);padding-top:24px;margin-top:4px}
 .bigmark span{display:block;font:800 clamp(64px,17.5vw,268px)/.8 var(--display);letter-spacing:-.065em;text-align:center;white-space:nowrap;background:linear-gradient(180deg,var(--line-2),transparent 92%);-webkit-background-clip:text;background-clip:text;color:transparent;transform:translateY(12%);user-select:none;transition:background .4s}
 .bigmark:hover span{background-image:linear-gradient(180deg,color-mix(in srgb,var(--green) 70%,transparent),color-mix(in srgb,var(--blue) 40%,transparent) 55%,transparent 92%)}
+
+/* ---------- Vision Flow card ---------- */
+.card--e{grid-column:span 12;--c:var(--blue);display:grid;grid-template-columns:1fr 1.05fr;gap:28px;align-items:center}
+.card--e .btns{margin-top:6px}
+.card--e .btn{min-height:44px;font-size:14px}
+.vf{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--line-2);background:#0c0d11;color:#eef0f4;box-shadow:0 24px 60px -36px var(--blue)}
+.vf__bar{display:flex;align-items:center;gap:6px;padding:9px 12px;background:#15171d;border-bottom:1px solid #272b35}
+.vf__bar i{width:8px;height:8px;border-radius:50%;background:#272b35}
+.vf__bar span{margin-left:8px;font:500 11px var(--mono);color:#9aa1ad;background:#0c0d11;border-radius:6px;padding:3px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vf__body{padding:22px 22px 24px;display:grid;gap:14px}
+.vf__logo{display:flex;align-items:center;gap:8px;font:700 13px var(--display)}
+.vf__logo b{width:22px;height:22px;border-radius:7px;background:#eef0f4;display:grid;place-items:center}
+.vf__logo b::after{content:"";width:8px;height:8px;border-radius:50%;background:#d3f53b}
+.vf__h{font:700 clamp(22px,2.6vw,32px)/1.05 var(--display);letter-spacing:-.04em;max-width:16ch}
+.vf__h u{text-decoration:underline .14em #d3f53b;text-underline-offset:.1em;color:#8ea2ff}
+.vf__chips{display:flex;flex-wrap:wrap;gap:6px}
+.vf__chips span{font:500 11px var(--mono);padding:4px 9px;border-radius:7px;background:#1c1f27;border:1px solid #272b35;color:#c9ced8}
+.vf__row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.vf__row div{height:58px;border-radius:9px;background:#15171d;border:1px solid #272b35;position:relative;overflow:hidden}
+.vf__row div:nth-child(1){background:linear-gradient(#f1f4f0 0 62%,#13493a 62%)}
+.vf__row div:nth-child(2){background:radial-gradient(circle at 70% 55%,#c97a38 0 14%,transparent 15%),#e8ecdf}
+.vf__row div:nth-child(3){background:#5f7dff}
+.card--e:hover .vf{transform:translateY(-2px)}
+.vf{transition:transform .3s}
+@media (max-width:980px){.card--e{grid-template-columns:1fr}}
 
 /* ---------- interaction layer ---------- */
 /* hero spotlight follows the pointer */
@@ -512,6 +538,7 @@ button.qrow.ok .ck{box-shadow:0 0 calc(var(--glow)*12px) -2px var(--green);anima
         <div class="facts">
           <span><i style="background:var(--green)"></i>B.Tech, Dayananda Sagar University, 2026</span>
           <span><i style="background:var(--pink)"></i>Open to junior and associate roles</span>
+          <span><i style="background:var(--blue)"></i>Founder, <a class="ulink" href="https://gamersusshal-bit.github.io/VisionFlow/" target="_blank" rel="noopener">Vision Flow</a></span>
         </div>
       </div>
 
@@ -574,10 +601,28 @@ button.qrow.ok .ck{box-shadow:0 0 calc(var(--glow)*12px) -2px var(--green);anima
           <span class="label">01 / Projects</span>
           <h2 style="margin-top:14px">Projects in AI and video</h2>
         </div>
-        <p class="lede">Production tools I run, experiments I learn from, and one motorsport project still in progress.</p>
+        <p class="lede">My studio, the production tools I run, experiments I learn from, and one motorsport project still in progress.</p>
       </div>
 
       <div class="work">
+        <article class="card card--e">
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div class="card__tag"><i></i>Vision Flow · my AI studio</div>
+            <h3>Runs a studio for websites and AI videos</h3>
+            <p>I founded Vision Flow to build websites and AI UGC videos for small brands in Bengaluru, from a one-page café site to a full launch bundle.</p>
+            <div class="chips"><span class="chip">Web design</span><span class="chip">AI UGC</span><span class="chip">Client work</span></div>
+            <div class="btns"><a class="btn btn--neon" href="https://gamersusshal-bit.github.io/VisionFlow/" target="_blank" rel="noopener">Visit Vision Flow <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a><a class="btn btn--line" href="https://gamersusshal-bit.github.io/VisionFlow/work/haadi/" target="_blank" rel="noopener">See a demo site</a></div>
+          </div>
+          <a class="vf" href="https://gamersusshal-bit.github.io/VisionFlow/" target="_blank" rel="noopener" aria-label="Open the Vision Flow website">
+            <div class="vf__bar" aria-hidden="true"><i></i><i></i><i></i><span>gamersusshal-bit.github.io/VisionFlow</span></div>
+            <div class="vf__body" aria-hidden="true">
+              <div class="vf__logo"><b></b>Vision Flow</div>
+              <div class="vf__h">Websites and AI videos for <u>growing brands</u></div>
+              <div class="vf__chips"><span>Websites from ₹8,000</span><span>AI video packs from ₹6,000</span></div>
+              <div class="vf__row"><div></div><div></div><div></div></div>
+            </div>
+          </a>
+        </article>
         <article class="card card--a" data-loop>
           <div class="card__tag"><i></i>ClipIQ · video intelligence</div>
           <h3>Finds the highlights in long videos</h3>
@@ -667,9 +712,15 @@ button.qrow.ok .ck{box-shadow:0 0 calc(var(--glow)*12px) -2px var(--green);anima
           <span class="label">03 / Background</span>
           <h2 style="margin-top:14px">Experience and education</h2>
         </div>
-        <p class="lede">Content work at a company, event work at university, and a degree in data processing.</p>
+        <p class="lede">My own studio, content work at a company, event work at university, and a degree in data processing.</p>
       </div>
       <div class="rail">
+        <article class="job">
+          <time>Nov 2026 to now</time>
+          <h3>Founder</h3>
+          <div class="org"><a class="ulink" href="https://gamersusshal-bit.github.io/VisionFlow/" target="_blank" rel="noopener">Vision Flow</a></div>
+          <p>Independent AI studio building websites and AI UGC videos for small brands in Bengaluru.</p>
+        </article>
         <article class="job">
           <time>Feb 2025 to Apr 2026</time>
           <h3>Content Executive</h3>
