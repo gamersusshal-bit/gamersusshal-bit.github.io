@@ -158,6 +158,10 @@ main>section>.wrap{position:relative}
 .js .app{opacity:0;transform:translateY(24px) scale(.985)}
 .js.ready .app{opacity:1;transform:none;transition:opacity 1s .25s cubic-bezier(.2,.7,.2,1),transform 1.1s .25s cubic-bezier(.2,.7,.2,1)}
 
+.card__links{display:flex;gap:18px;flex-wrap:wrap;font:600 14px/1 var(--body);margin-top:4px}
+.card__links a{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--ink)}
+.card__links a:first-child{color:var(--green-ink)}
+.card__links svg{width:14px;height:14px}
 /* ---------- app frame (ClipIQ review UI) ---------- */
 .app{position:relative;border-radius:18px;background:var(--surface);border:1px solid var(--line-2);box-shadow:0 30px 80px -30px rgba(0,0,0,.55),0 0 calc(var(--glow)*80px) -30px var(--blue);overflow:hidden;font-size:13px}
 .app::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;background:var(--grad);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:calc(.25 + var(--glow)*.45);pointer-events:none}
@@ -672,6 +676,7 @@ button.qrow.ok .ck{box-shadow:0 0 calc(var(--glow)*12px) -2px var(--green);anima
             </svg>
           </div>
           <div class="chips"><span class="chip">Python</span><span class="chip">Whisper</span><span class="chip">FFmpeg</span><span class="chip">scikit-learn</span></div>
+          <div class="card__links"><a class="ulink" href="https://gamersusshal-bit.github.io/ClipIQ/" target="_blank" rel="noopener">Project page <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a><a class="ulink" href="https://github.com/gamersusshal-bit/ClipIQ" target="_blank" rel="noopener">Code on GitHub</a></div>
         </article>
 
         <article class="card card--b" data-loop>
@@ -687,9 +692,9 @@ button.qrow.ok .ck{box-shadow:0 0 calc(var(--glow)*12px) -2px var(--green);anima
         </article>
 
         <article class="card card--c" data-loop>
-          <div class="card__tag"><i></i>AI Race Engineer <span class="wip">in progress</span></div>
-          <h3>Reads motorsport telemetry</h3>
-          <p>An exploratory project on telemetry signals, working toward predictive race-engineering insights.</p>
+          <div class="card__tag"><i></i>AI Race Engineer</div>
+          <h3>Picks the fastest pit strategy</h3>
+          <p>Lap-time, tyre and fuel models feed a race simulator that searches pit plans and explains the best one. Its lap-time model has a 0.29&nbsp;s error on a season it never saw.</p>
           <div class="vis" aria-hidden="true">
             <div class="tele" id="tele"><span class="tele__cur" id="teleCur"></span><span class="tele__tip" id="teleTip"></span>
               <svg viewBox="0 0 400 120" preserveAspectRatio="none">
@@ -701,7 +706,8 @@ button.qrow.ok .ck{box-shadow:0 0 calc(var(--glow)*12px) -2px var(--green);anima
             </div>
             <div class="legend"><span><i style="background:var(--blue)"></i>speed</span><span><i style="background:var(--green)"></i>throttle</span><span><i style="background:var(--pink)"></i>brake</span></div>
           </div>
-          <div class="chips"><span class="chip">Python</span><span class="chip">Motorsport data</span><span class="chip">Machine learning</span></div>
+          <div class="chips"><span class="chip">Python</span><span class="chip">XGBoost</span><span class="chip">Streamlit</span></div>
+          <div class="card__links"><a class="ulink" href="https://gamersusshal-bit.github.io/AI-race-engineer/" target="_blank" rel="noopener">Project page <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a><a class="ulink" href="https://github.com/gamersusshal-bit/AI-race-engineer" target="_blank" rel="noopener">Code on GitHub</a></div>
         </article>
 
         <article class="card card--d" data-loop>
